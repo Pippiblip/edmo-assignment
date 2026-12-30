@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Primitives: referenced only by the semantic tokens below */
+    --neutral-0: oklch(1 0 0);
+    --neutral-50: oklch(0.978 0.003 255);
+    --neutral-100: oklch(0.956 0.005 255);
+    --neutral-200: oklch(0.915 0.007 255);
+    --neutral-500: oklch(0.62 0.014 255);
+    --neutral-600: oklch(0.515 0.016 255);
+    --neutral-700: oklch(0.43 0.018 255);
+    --neutral-900: oklch(0.235 0.02 255);
+    --blue-50: oklch(0.962 0.018 262);
+    --blue-600: oklch(0.48 0.165 262);
+    --blue-700: oklch(0.415 0.145 262);
+    --green-50: oklch(0.966 0.022 155);
+    --green-700: oklch(0.455 0.095 155);
+    --red-50: oklch(0.966 0.016 27);
+    --red-700: oklch(0.49 0.17 27);
+
+    /* Surfaces */
+    --color-bg-page: var(--neutral-50);
+    --color-bg-surface: var(--neutral-0);
+    --color-bg-hover: var(--neutral-100);
+    --color-bg-selected: var(--blue-50);
+
+    /* Borders: subtle is for dividers, control is for input and button edges */
+    --color-border-subtle: var(--neutral-200);
+    --color-border-control: var(--neutral-500);
+
+    /* Text */
+    --color-text-primary: var(--neutral-900);
+    --color-text-secondary: var(--neutral-700);
+    --color-text-muted: var(--neutral-600);
+    --color-text-on-accent: var(--neutral-0);
+
+    /* Accent and status */
+    --color-accent: var(--blue-600);
+    --color-accent-hover: var(--blue-700);
+    --color-success: var(--green-700);
+    --color-success-bg: var(--green-50);
+    --color-danger: var(--red-700);
+    --color-danger-bg: var(--red-50);
+  }
+
+  body {
+    background: var(--color-bg-page);
+    color: var(--color-text-primary);
+    font-size: 0.875rem; /* 14px at the default browser setting */
+    line-height: 1.4286; /* 20px at 14px, and scales with larger text */
+  }
+
+  /* A literal value: older browsers don't pass :root variables to ::backdrop */
+  dialog::backdrop {
+    background: oklch(0.208 0.04 265.8 / 0.35);
+  }
+}
+
+/* Spinners keep running so that loading stays visible */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

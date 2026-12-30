@@ -12,7 +12,7 @@ export interface ComplianceResult {
   errors: string[];
 }
 
-const CHANNEL_LIMITS: Record<Channel, { headline: number; description: number }> = {
+export const CHANNEL_LIMITS: Record<Channel, { headline: number; description: number }> = {
   GOOGLE_SEARCH: { headline: 30, description: 90 },
   META: { headline: 40, description: 125 },
   RETARGETING: { headline: 40, description: 125 },
