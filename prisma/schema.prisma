@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CampaignStatus {
+  BRIEF
+  PLAN_APPROVED
+  LAUNCHED
+}
+
+enum Channel {
+  META
+  LINKEDIN
+  GOOGLE_SEARCH
+  RETARGETING
+  ORGANIC
+  EMAIL
+}
+
+enum AssetType {
+  AD_COPY
+  LANDING_PAGE
+  REG_FORM
+}
+
+enum AssetStatus {
+  DRAFT
+  APPROVED
+}
+
+enum Role {
+  marketing
+  admissions_advisor
+}
+
+model Campaign {
+  id         String          @id @default(uuid())
+  eventType  String
+  program    String
+  title      String
+  eventDate  DateTime
+  audience   String
+  regGoal    Int
+  paidBudget Float
+  status     CampaignStatus  @default(BRIEF)
+  createdAt  DateTime        @default(now())
+
+  channels   ChannelOption[]
+  assets     Asset[]
+  auditLogs  AuditLog[]
+}
+
+model ChannelOption {
+  id         String   @id @default(uuid())
+  campaignId String
+  channel    Channel
+  audience   String
+  rationale  String
+  cpr        Float
+  budget     Float
+  selected   Boolean  @default(false)
+
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  assets     Asset[]
+
+  @@index([campaignId])
+}
+
+model Asset {
+  id              String         @id @default(uuid())
+  campaignId      String
+  channelOptionId String?
+  type            AssetType
+  content         Json
+  status          AssetStatus    @default(DRAFT)
+
+  campaign        Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  channelOption   ChannelOption? @relation(fields: [channelOptionId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+}
+
+model AuditLog {
+  id         String    @id @default(uuid())
+  campaignId String?
+  actor      String
+  role       Role
+  action     String
+  details    Json
+  timestamp  DateTime  @default(now())
+
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  @@index([campaignId])
+}
