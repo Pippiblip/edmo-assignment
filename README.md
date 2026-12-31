@@ -18,7 +18,7 @@ Human-in-the-loop marketing campaign planner for **Connected University** (`admi
 | :--- | :--- | :--- | :--- |
 | `DATABASE_URL` | **Yes** | — | Neon PostgreSQL connection string. |
 | `LLM_API_KEY` | No | Unset | OpenAI-compatible API key. If omitted (or on error), falls back to offline `TemplateGenerator`. |
-| `LLM_API_URL` | No | `https://api.openai.com/v1/chat/completions` | Custom OpenAI-compatible endpoint. |
+| `LLM_API_URL` | No | `https://api.groq.com/openai/v1/chat/completions` | Custom OpenAI-compatible endpoint. |
 | `LLM_MODEL` | No | `gpt-4o-mini` | Model name for `LLMGenerator`. |
 
 > **RBAC Note:** Locally (`NODE_ENV !== "production"`), requests without a role default to `marketing`. In production (`NODE_ENV === "production"`), requests without an `x-user-role: marketing` header or `edmo_role=marketing` cookie return `403`.
