@@ -17,13 +17,19 @@ const SAMPLE = {
 
 export function BriefForm({
   initial,
+  campaignId,
   readOnly = false,
   onCreated,
+  onSaved,
+  onConflict,
   onForbidden,
 }: {
   initial?: CampaignDTO;
+  campaignId?: string;
   readOnly?: boolean;
   onCreated?: (campaign: CampaignDTO) => void;
+  onSaved?: () => Promise<void> | void;
+  onConflict?: () => void;
   onForbidden?: () => void;
 }) {
   const [form, setForm] = useState({
@@ -71,24 +77,38 @@ export function BriefForm({
 
     setSubmitting(true);
     setError(null);
+    const payload = {
+      eventType: form.eventType.trim(),
+      program: form.program.trim(),
+      title: form.title.trim(),
+      eventDate: parsedDate!.toISOString(),
+      audience: form.audience.trim(),
+      regGoal,
+      paidBudget,
+    };
     try {
-      const { campaign } = await api.createCampaign({
-        eventType: form.eventType.trim(),
-        program: form.program.trim(),
-        title: form.title.trim(),
-        eventDate: parsedDate!.toISOString(),
-        audience: form.audience.trim(),
-        regGoal,
-        paidBudget,
-      });
-      onCreated?.(campaign);
+      if (campaignId) {
+        await api.updateCampaign(campaignId, payload);
+        await onSaved?.();
+      } else {
+        const { campaign } = await api.createCampaign(payload);
+        onCreated?.(campaign);
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
         onForbidden?.();
+      } else if (err instanceof ApiError && err.status === 409) {
+        onConflict?.();
       } else if (err instanceof ApiError && err.errors?.length) {
         setError(err.errors.join(" "));
       } else {
-        setError(err instanceof Error ? err.message : "Could not create campaign.");
+        setError(
+          err instanceof Error
+            ? err.message
+            : campaignId
+              ? "Could not save brief."
+              : "Could not create campaign."
+        );
       }
     } finally {
       setSubmitting(false);
@@ -102,7 +122,9 @@ export function BriefForm({
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-ink">Brief</h2>
-        {!readOnly && <Button onClick={() => setForm(SAMPLE)}>Load sample brief</Button>}
+        {!readOnly && !campaignId && (
+          <Button onClick={() => setForm(SAMPLE)}>Load sample brief</Button>
+        )}
       </div>
 
       <Field id="eventType" label="Event type" error={fieldErrors.eventType}>
@@ -194,7 +216,13 @@ export function BriefForm({
       {!readOnly && (
         <div className="pt-2 flex justify-end">
           <Button type="submit" variant="primary" disabled={submitting}>
-            {submitting ? "Creating campaign…" : "Create campaign"}
+            {submitting
+              ? campaignId
+                ? "Saving…"
+                : "Creating campaign…"
+              : campaignId
+                ? "Save changes"
+                : "Create campaign"}
           </Button>
         </div>
       )}

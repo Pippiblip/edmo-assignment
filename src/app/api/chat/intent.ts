@@ -97,7 +97,8 @@ export function parseOfflineIntent(
 
   if (/\b(plan|create|brief|webinar|info session|open house|workshop)\b/.test(lower)) {
     const budgetMatch = message.match(/\$\s*([\d,]+)/);
-    const paidBudget = budgetMatch ? Number(budgetMatch[1].replace(/,/g, "")) : 4000;
+    const hasBudget =
+      Boolean(budgetMatch) || /\b(free|organic[- ]only|0\s*(?:usd|dollars|budget))\b/i.test(message);
     const goalMatch = message.match(/(\d+)\s*(?:regs?|registrations?)/i);
     const regGoal = goalMatch ? Number(goalMatch[1]) : 120;
     const typeMatch = message.match(/\b(webinar|info session|open house|workshop)\b/i);
@@ -105,7 +106,24 @@ export function parseOfflineIntent(
       ? typeMatch[1].replace(/\b\w/g, (c) => c.toUpperCase())
       : "Webinar";
     const progMatch = message.match(/\bfor\s+(?:the\s+)?([A-Za-z0-9\s]+?)(?:\s+on\s|\s+with\s|$)/i);
-    const program = progMatch ? progMatch[1].trim() : "Online MBA";
+    const rawProgram = progMatch?.[1]?.trim() ?? "";
+    const hasProgram =
+      rawProgram.length > 0 &&
+      !/^(?:\d{1,2}(?:st|nd|rd|th)?\s+[a-z]{3,9}|[a-z]{3,9}\s+\d{1,2}(?:st|nd|rd|th)?|\d{4}-\d{2}-\d{2})$/i.test(
+        rawProgram
+      );
+
+    const missing: string[] = [];
+    if (!hasProgram) missing.push("program or topic");
+    if (!hasBudget) missing.push("paid budget (or $0 for organic-only)");
+    if (missing.length > 0) {
+      return {
+        reply: `Please share the ${missing.join(" and ")} for this event. Example: "Plan a webinar for MS Data Science on Jan 14 with $4,000".`,
+      };
+    }
+
+    const program = rawProgram;
+    const paidBudget = budgetMatch ? Number(budgetMatch[1].replace(/,/g, "")) : 0;
     const eventDate = parseUpcomingDate(message);
 
     const body = {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireMarketingRole } from "@/lib/auth/rbac";
 
+
 export async function GET(
   req: Request,
   context: { params: Promise<{ id: string }> }
@@ -26,5 +27,7 @@ export async function GET(
   return NextResponse.json({ error: "Launched campaigns cannot be modified" }, { status: 409 });
 }
 
-  return NextResponse.json({ campaign });
+  return NextResponse.json({ logs: campaign.auditLogs });
 }
+
+

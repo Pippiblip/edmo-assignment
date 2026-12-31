@@ -79,6 +79,14 @@ export interface ChatResponse {
   fallbackNote?: string;
 }
 
+export interface ChatHistoryItem {
+  role: "user" | "assistant";
+  content: string;
+}
+
+
+
+
 export class ApiError extends Error {
   status: number;
   errors?: string[];
@@ -140,7 +148,25 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   listCampaigns: () => apiFetch<{ campaigns: CampaignDTO[] }>("/api/campaigns"),
+  
   getCampaign: (id: string) => apiFetch<{ campaign: CampaignDTO }>(`/api/campaigns/${id}`),
+  updateCampaign: (
+  id: string,
+  body: Partial<{
+    eventType: string;
+    program: string;
+    title: string;
+    eventDate: string;
+    audience: string;
+    regGoal: number;
+    paidBudget: number;
+  }>
+) =>
+  apiFetch<{ campaign: CampaignDTO }>(`/api/campaigns/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  }),
+
   createCampaign: (body: {
     eventType: string;
     program: string;
@@ -154,14 +180,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
-  updatePlan: (
+    updatePlan: (
     id: string,
     channels: Array<{ id: string; selected: boolean; budget: number }>
   ) =>
     apiFetch<{ campaign: CampaignDTO }>(`/api/campaigns/${id}/plan`, {
       method: "PATCH",
-      body: JSON.stringify({ channels }),
+      body: JSON.stringify({ channelOptions: channels }),
     }),
+
   approvePlan: (id: string) =>
     apiFetch<{ campaign: CampaignDTO; fallbackNote?: string }>(
       `/api/campaigns/${id}/plan/approve`,
@@ -189,7 +216,12 @@ export const api = {
     ),
   getAuditLogs: (id: string) =>
     apiFetch<{ logs: AuditLogDTO[] }>(`/api/campaigns/${id}/audit`),
-  sendChat: (payload: { message: string; campaignId?: string; context?: unknown }) =>
+sendChat: (payload: {
+  message: string;
+  campaignId?: string;
+  context?: unknown;
+  history?: { role: "user" | "assistant"; content: string }[];
+}) =>
     apiFetch<ChatResponse>("/api/chat", {
       method: "POST",
       body: JSON.stringify(payload),
@@ -199,4 +231,5 @@ export const api = {
       method: p.method,
       body: p.body !== undefined ? JSON.stringify(p.body) : undefined,
     }),
+    
 };

@@ -152,7 +152,16 @@ function CampaignDetailContent() {
           <div className="h-48 rounded-[12px] border border-line bg-surface" />
         </div>
       ) : activeStep === "brief" ? (
-        <BriefForm initial={campaign} readOnly />
+        <BriefForm
+  initial={campaign}
+  campaignId={campaign.id}
+  readOnly={campaign.status === "LAUNCHED"}
+  onSaved={load}
+  onConflict={() => handleConflict()}
+  onForbidden={() => setStatusErr(403)}
+/>
+
+
       ) : activeStep === "plan" ? (
         <PlanStep
           campaign={campaign}
