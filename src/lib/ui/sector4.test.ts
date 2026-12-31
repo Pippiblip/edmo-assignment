@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseComplianceErrors } from "./format";
 import { isAllowedProposal, parseOfflineIntent } from "@/lib/chat/intent";
+import { parseRecommendations, parseRegForm } from "@/lib/generators/llm";
 
 
 describe("Sector 4 pure logic", () => {
@@ -46,4 +47,31 @@ describe("Sector 4 pure logic", () => {
       })
     ).toBe(true);
   });
+
+  
+
+it("rejects duplicate channels and sanitizes reg form output", () => {
+  const valid = { channel: "LINKEDIN", audience: "Pros", rationale: "Fit", cpr: 30, budget: 1000, selected: true };
+  expect(parseRecommendations({ recommendations: [valid, valid] })).toBeNull();
+  expect(
+    parseRegForm({
+      emailConsent: true,
+      consentText: " Yes ",
+      extraJunk: true,
+      fields: [{ name: " email_consent ", label: " Consent ", type: "checkbox", required: true }],
+    })
+  ).toEqual({
+    emailConsent: true,
+    consentText: "Yes",
+    fields: [{ name: "email_consent", label: "Consent", type: "checkbox", required: true }],
+  });
+  expect(
+    parseRegForm({
+      emailConsent: true,
+      consentText: "Yes",
+      fields: [{ name: "x", label: "X", type: "banana", required: true }],
+    })
+  ).toBeNull();
+});
+
 });

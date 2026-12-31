@@ -79,5 +79,11 @@ export async function POST(req: Request) {
     details: { title: campaign.title, channelsGenerated: campaign.channels.length },
   });
 
+  if (campaign.status === "LAUNCHED"){
+    return NextResponse.json({ error: "Conflict." }, { status: 409 });
+
+  };
   return NextResponse.json({ campaign }, { status: 201 });
+
+  
 }

@@ -105,7 +105,14 @@ export function parseOfflineIntent(
       ? typeMatch[1].replace(/\b\w/g, (c) => c.toUpperCase())
       : "Webinar";
     const progMatch = message.match(/\bfor\s+(?:the\s+)?([A-Za-z0-9\s]+?)(?:\s+on\s|\s+with\s|$)/i);
-    const program = progMatch ? progMatch[1].trim() : "Online MBA";
+    if (!progMatch) {
+  return {
+    reply:
+      'Which program or topic is this event for? Example: "Plan a webinar for MS Data Science on Jan 14 with $4,000".',
+  };
+}
+const program = progMatch[1].trim();
+
     const eventDate = parseUpcomingDate(message);
 
     const body = {

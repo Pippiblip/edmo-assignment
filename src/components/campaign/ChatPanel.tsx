@@ -45,10 +45,15 @@ export function ChatPanel({
         channel: a.channelOption?.channel,
         content: a.content,
       }));
+      const history = items
+        .slice(-6)
+        .map((m) => ({ role: m.sender, content: m.text }));
+
       const res = await api.sendChat({
         message: text,
         campaignId: campaign?.id,
         context: assets.length ? { assets } : undefined,
+        history: history.length ? history : undefined,
       });
       setItems((cur) => [
         ...cur,
