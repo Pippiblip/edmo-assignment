@@ -1,6 +1,6 @@
 **Did AI write this?**
 
-Yes, I used a coding agent, but I didn't just prompt and hope. Here's how I kept the quality in check.
+Yes, I used a coding agent, Used Gemini Neon and Github Copilot, but I didn't just prompt and hope. Here's how I kept the quality in check.
 
 **1. Built it in parts**
 
