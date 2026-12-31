@@ -6,7 +6,8 @@ export { LLMGenerator, TemplateGenerator };
 
 
 export function getCampaignGenerator(): CampaignGenerator {
-  const apiKey = process.env.LLM_API_KEY?.trim();
+  const apiKey = process.env.LLM_API_KEY?.trim() || process.env.GROQ_API_KEY?.trim();
+
   return apiKey ? new LLMGenerator(apiKey) : new TemplateGenerator();
 }
 

@@ -12,7 +12,7 @@ async function tryLlmProposal(
   campaignId?: string,
   assets: ChatAssetContext[] = []
 ): Promise<ChatResponse | null> {
-  const key = process.env.LLM_API_KEY ?? process.env.GROQ_API_KEY;
+  const key = process.env.LLM_API_KEY ;
   if (!key) return null;
 
   const baseUrl = process.env.LLM_BASE_URL ?? "https://api.groq.com/openai/v1";
